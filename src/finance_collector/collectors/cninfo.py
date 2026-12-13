@@ -98,9 +98,21 @@ class CNInfoClient:
                 try:
                     data = response.json()
                 except ValueError as exc:
-                    raise CNInfoError("CNINFO returned non-JSON response") from exc
+                    content_type = response.headers.get("Content-Type", "unknown")
+                    final_url = getattr(response, "url", CNINFO_SEARCH_URL)
+                    body = " ".join((getattr(response, "text", "") or "").split())[:240]
+                    raise CNInfoError(
+                        "CNINFO returned non-JSON response "
+                        f"(HTTP {response.status_code}, content-type={content_type!r}, "
+                        f"url={final_url!r}, body_preview={body!r})"
+                    ) from exc
                 if not isinstance(data, dict) or not isinstance(data.get("announcements"), list):
-                    raise CNInfoError("CNINFO response schema changed: announcements list missing")
+                    content_type = response.headers.get("Content-Type", "unknown")
+                    raise CNInfoError(
+                        "CNINFO response schema changed: announcements list missing "
+                        f"(HTTP {response.status_code}, content-type={content_type!r}, "
+                        f"top_level_type={type(data).__name__})"
+                    )
                 return data
             except CNInfoError:
                 raise
