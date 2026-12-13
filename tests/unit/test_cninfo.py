@@ -101,6 +101,8 @@ def test_session_initialized_only_once(monkeypatch):
     responses = [
         {"announcements": [], "totalpages": 0},
         {"announcements": [], "totalpages": 0},
+        {"announcements": [], "totalpages": 0},
+        {"announcements": [], "totalpages": 0},
     ]
     monkeypatch.setattr(
         client.session,
