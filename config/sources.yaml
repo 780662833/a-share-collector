@@ -3,9 +3,14 @@ sources:
     name: 巨潮资讯
     category: announcement
     adapter: cninfo
-    enabled: false
-    status: pending_validation
-    note: "公开网页查询入口；上线前验证参数、访问规则和使用授权。"
+    enabled: true
+    status: website_endpoint_requires_live_smoke_test
+    endpoint: https://www.cninfo.com.cn/new/fulltextSearch/full
+    pdf_base: https://static.cninfo.com.cn/
+    page_size: 30
+    min_request_interval_seconds: 1.0
+    max_retries: 3
+    note: "非版本化网页检索接口；先小范围验证，遵守网站访问规则。PDF 下载默认关闭。"
   - source_code: EASTMONEY_NEWS
     name: 东方财富新闻
     category: news

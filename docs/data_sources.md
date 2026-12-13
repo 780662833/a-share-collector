@@ -2,9 +2,9 @@
 
 | Code | Source | Data | Adapter | Initial state |
 |---|---|---|---|---|
-| CNINFO | cninfo.com.cn | Listed-company disclosures | HTTP | Pending contract validation |
-| EASTMONEY_NEWS | Eastmoney | News | AKShare `stock_news_em` | Pending live probe |
-| EASTMONEY_RESEARCH | Eastmoney | Research metadata | AKShare `stock_research_report_em` | Pending live probe |
+| CNINFO | cninfo.com.cn | Listed-company disclosures | HTTP website search | Implemented; live contract smoke test required |
+| EASTMONEY_NEWS | Eastmoney | News | AKShare stock_news_em | Pending live probe |
+| EASTMONEY_RESEARCH | Eastmoney | Research metadata | AKShare stock_research_report_em | Pending live probe |
 | CLS_TELEGRAPH | CLS | Flash news | AKShare adapter candidate | Pending live probe |
 | SZSE | szse.cn | Exchange disclosures/regulatory notices | Official web | Pending source-specific implementation |
 | SSE | sse.com.cn | Exchange disclosures/regulatory notices | Official web | Pending source-specific implementation |
@@ -12,4 +12,6 @@
 | GOV | gov.cn | Policy documents | Official web/RSS if available | Pending feed validation |
 | NBS | stats.gov.cn | Macro statistics | Official web/data service | Pending interface validation |
 
-No source is enabled by default. A source is enabled only after a live contract test verifies endpoint, fields, timestamps, pagination, rate limits, and applicable usage terms. AKShare is an open-source library over public sources, not a guarantee of a stable or officially supported upstream API.
+CNINFO is the first implemented source. The public search page is https://www.cninfo.com.cn/new/fulltextSearch and the website's observed search request is POST /new/fulltextSearch/full. This is an undocumented website interface, not a versioned public API; the live response contract must be checked before unattended use. See docs/s1_cninfo.md.
+
+No source should be used beyond its applicable access rules, rate limits, copyright, and license/terms. AKShare is an open-source library over public sources, not a guarantee of a stable or officially supported upstream API. Research-report full-text downloads require separate authorization checks.
