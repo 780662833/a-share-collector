@@ -42,3 +42,50 @@ def test_persist_is_idempotent(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM finance_articles").fetchone()[0] == 1
         assert conn.execute("SELECT COUNT(*) FROM finance_raw_records").fetchone()[0] == 1
         assert conn.execute("SELECT COUNT(*) FROM finance_article_stocks").fetchone()[0] == 1
+
+
+def test_non_json_response_includes_diagnostics(monkeypatch):
+    from types import SimpleNamespace
+    import pytest
+    from finance_collector.collectors.cninfo import CNInfoError
+
+    client = CNInfoClient(min_interval=0, max_retries=0)
+    response = SimpleNamespace(
+        status_code=200,
+        headers={"Content-Type": "text/html; charset=utf-8"},
+        url="https://www.cninfo.com.cn/new/fulltextSearch/full",
+        text="<html>upstream maintenance</html>",
+        raise_for_status=lambda: None,
+        json=lambda: (_ for _ in ()).throw(ValueError("invalid JSON")),
+    )
+    monkeypatch.setattr(client.session, "post", lambda *args, **kwargs: response)
+
+    with pytest.raises(CNInfoError) as exc_info:
+        client.fetch_page(1, 10, date(2026, 12, 1), date(2026, 12, 2))
+
+    message = str(exc_info.value)
+    assert "HTTP 200" in message
+    assert "text/html" in message
+    assert "upstream maintenance" in message
+    assert "fulltextSearch/full" in message
+
+
+def test_unexpected_json_schema_includes_response_metadata(monkeypatch):
+    from types import SimpleNamespace
+    import pytest
+    from finance_collector.collectors.cninfo import CNInfoError
+
+    client = CNInfoClient(min_interval=0, max_retries=0)
+    response = SimpleNamespace(
+        status_code=200,
+        headers={"Content-Type": "application/json"},
+        json=lambda: {"unexpected": []},
+        raise_for_status=lambda: None,
+    )
+    monkeypatch.setattr(client.session, "post", lambda *args, **kwargs: response)
+
+    with pytest.raises(CNInfoError, match="announcements list missing") as exc_info:
+        client.fetch_page(1, 10, date(2026, 12, 1), date(2026, 12, 2))
+
+    assert "HTTP 200" in str(exc_info.value)
+    assert "dict" in str(exc_info.value)
