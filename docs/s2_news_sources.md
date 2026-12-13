@@ -45,7 +45,7 @@ These results are evidence of an older-window query path, but do not yet establi
 - Source key: `CLS_TELEGRAPH`.
 - Source record key: `id`.
 - Source timestamp: retain raw `ctime` and `modified_time`; convert `ctime` to UTC for canonical storage after the source conversion is verified.
-- Preserve title, content, level, optional stock associations, share URL, and raw payload as permitted by the source terms.
+- Preserve title, content, level, optional stock associations, share URL, and raw payload only if the applicable rights and terms permit this.
 - Treat repeated IDs as the same source record; do not deduplicate across sources solely by title/content.
 
 ## Eastmoney full-market fast news
@@ -80,15 +80,45 @@ This validates one historical page transition using `sortEnd`; it does not estab
 
 ### Time-zone caveat
 
-`showTime` was parseable as a datetime string, but the inspected AKShare code does not explicitly attach or convert a source time zone. Do not assume it is UTC or China Standard Time solely from its formatting. Confirm the source time-zone semantics before canonical UTC conversion. Preserve the original string and mark the normalized timestamp as unverified until then.
+`showTime` was parseable as a datetime string, but the inspected AKShare code does not explicitly attach or convert a source time zone. A third-party implementation found in a public GitHub repository interprets the same format as China Standard Time, but that is not authoritative evidence from Eastmoney. Do not assume it is UTC or China Standard Time solely from its formatting or another collector's convention. Confirm the source time-zone semantics before canonical UTC conversion. Preserve the original string and mark the normalized timestamp as unverified until then.
 
 ### Proposed storage contract (not yet implemented)
 
 - Source key: `EASTMONEY_NEWS`.
 - Source record key: `code` / canonical article URL.
 - Preserve `showTime` verbatim until its time-zone semantics are confirmed.
-- Preserve title, summary, realSort, optional stock metadata, article URL, and raw payload as permitted by the source terms.
+- Preserve title, summary, realSort, optional stock metadata, article URL, and raw payload only if the applicable rights and terms permit this.
 - Do not merge distinct article codes merely because title/summary text matches.
+
+## Terms and rights gate (reviewed 2026-12-13)
+
+This is an engineering risk screen of the publicly available terms, not legal advice or a definitive legal opinion. A successful HTTP response and an open-source client library do not themselves grant permission to collect, retain, reproduce, or redistribute upstream content.
+
+### Eastmoney
+
+The official Eastmoney legal declaration states that site materials are protected by copyright and that copying, modifying, reposting, distributing, publishing, or otherwise disseminating site content requires prior written permission. It also prohibits interference with normal site operation and disproportionate system load. See:
+- https://about.eastmoney.com/home/legal (sections IV, VIII and X).
+
+The official user service agreement, effective/updated 2025-07-18, states that content supplied through its products/services is owned by Eastmoney or relevant rights holders and that use or derivative works require prior written permission. See:
+- https://about.eastmoney.com/home/protocol (section VI).
+
+The public legal documents do not specifically document or grant a license for the observed `getFastNewsList` endpoint, automated polling, historical pagination, or persistent storage of full news text. The current probe therefore does not establish permission for unattended collection or content retention.
+
+### CLS
+
+The official CLS user agreement describes a personal, non-transferable, non-exclusive software/service license and says rights not expressly granted remain reserved. In particular, section 8.2.4 restricts copying, modifying, or creating derivative works from client-server interaction data; section 8.2.6 restricts use through third-party software/plugins/systems not developed or authorized by CLS; section 8.2.8 restricts other actions not expressly authorized. See:
+- https://image.cls.cn/html/privilege/agreement.html (sections 2.3, 8.2 and 9).
+
+Those clauses create a material authorization question for automated collection through an AKShare adapter or direct requests. The observed endpoint's availability is not evidence that this use is authorized.
+
+### Implementation decision
+
+- Do not enable unattended production polling, bulk historical backfill, or persistent storage of full article text for either source until the relevant rights holder provides written authorization or the applicable terms clearly permit the intended use.
+- Do not republish, redistribute, or expose collected article text in another product without the necessary rights.
+- Keep current probes bounded and read-only; do not increase request frequency or add automated loops while authorization is unresolved.
+- A limited technical prototype may be considered only after the intended use is checked against the applicable terms and any required permission is obtained.
+- Record the permitted data fields, purpose, retention period, redistribution rights, rate limits, and contact/authorization evidence before production implementation.
+- This rights gate is a blocker, not a routine checklist item to be silently assumed passed.
 
 ## Cross-source acceptance status
 
@@ -103,7 +133,7 @@ This validates one historical page transition using `sortEnd`; it does not estab
 | Historical traversal | Older-window behavior observed; sequential traversal pending | One `sortEnd` page transition passed; third page pending |
 | Explicit source time-zone semantics | UTC epoch conversion path verified | Pending |
 | Long-run completeness / gap-free capture | Not established | Not established |
-| Terms, retention, and polling limits review | Pending | Pending |
+| Intended automated use and content-retention rights | Authorization unresolved; production use blocked | Authorization unresolved; production use blocked |
 
 ## Operational cautions
 
