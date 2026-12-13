@@ -1,0 +1,17 @@
+app:
+  name: a-share-finance-collector
+  timezone: Asia/Shanghai
+  log_level: INFO
+
+database:
+  path: data/finance_collector.db
+  busy_timeout_ms: 5000
+
+storage:
+  raw_dir: data/raw
+  documents_dir: data/documents
+
+network:
+  timeout_seconds: 30
+  max_retries: 3
+  user_agent: "A-Share-Finance-Collector/0.1 (personal research; contact: configure-me)"

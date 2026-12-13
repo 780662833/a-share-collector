@@ -1,0 +1,32 @@
+sources:
+  - source_code: CNINFO
+    name: 巨潮资讯
+    category: announcement
+    adapter: cninfo
+    enabled: false
+    status: pending_validation
+    note: "公开网页查询入口；上线前验证参数、访问规则和使用授权。"
+  - source_code: EASTMONEY_NEWS
+    name: 东方财富新闻
+    category: news
+    adapter: akshare
+    method: stock_news_em
+    enabled: false
+    status: pending_validation
+    note: "AKShare 接口；先进行字段契约和可用性测试。"
+  - source_code: EASTMONEY_RESEARCH
+    name: 东方财富研报
+    category: research
+    adapter: akshare
+    method: stock_research_report_em
+    enabled: false
+    status: pending_validation
+    note: "先采集元数据；全文下载需核验授权。"
+  - source_code: CLS_TELEGRAPH
+    name: 财联社电报
+    category: news
+    adapter: akshare
+    method: stock_telegraph_cls
+    enabled: false
+    status: pending_validation
+    note: "接口名称及返回字段以安装版本文档和运行探测为准。"
